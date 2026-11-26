@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6f8f">
+<title>ระบบเช็คสต็อกวัสดุ · ห้องอุบัติเหตุและฉุกเฉิน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f6f8; --card:#ffffff; --ink:#1e2d3a; --muted:#64788a; --line:#dde5ea;
+  --pri:#2f6f8f; --pri-d:#245870; --pri-l:#e4eff4;
+  --ok:#2e7d5b; --ok-l:#e3f2ea; --warn:#b7791f; --warn-l:#fbf1dc; --bad:#b94a48; --bad-l:#f8e5e4;
+  --r:10px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Sarabun','Noto Sans Thai',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.45}
+button,input,select{font:inherit;color:inherit}
+.hdr{position:sticky;top:0;z-index:20;background:var(--pri);color:#fff;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
+.hdr .t{flex:1;min-width:0}
+.hdr .t b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr .t small{display:block;font-size:12px;opacity:.85}
+.hdr button{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:8px;padding:7px 11px;cursor:pointer}
+.hdr .back{font-size:18px;padding:5px 11px}
+.wrap{max-width:720px;margin:0 auto;padding:12px 12px 110px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:16px}
+.muted{color:var(--muted)} .small{font-size:13px}
+.who{display:flex;align-items:center;gap:8px;background:var(--pri-l);border:1px solid #cfe1ea;border-radius:var(--r);padding:9px 12px;margin-bottom:12px;font-size:15px}
+.who b{flex:1}
+.who button{background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer;font-size:14px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.menu button{position:relative;text-align:left;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--pri);border-radius:var(--r);padding:14px 12px;min-height:84px;cursor:pointer}
+.menu button b{display:block;font-size:17px;font-weight:600}
+.menu button small{color:var(--muted);font-size:13px}
+.menu button.wide{grid-column:1/-1;min-height:60px}
+.menu .pill{position:absolute;top:8px;right:8px}
+.pill{display:inline-block;min-width:22px;padding:1px 8px;border-radius:99px;background:var(--bad);color:#fff;font-size:13px;font-weight:600;text-align:center}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:10px 14px;cursor:pointer;font-weight:500}
+.btn.primary{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.primary:active{background:var(--pri-d)}
+.btn.danger{color:var(--bad);border-color:#e6c4c3}
+.btn.block{display:block;width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;align-items:center}
+.grow{flex:1;min-width:0}
+.search{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff}
+input[type=text],input[type=number],input[type=password],input:not([type]),select{padding:9px 10px;border:1px solid #c9d5dc;border-radius:8px;background:#fff;width:100%}
+input:focus,select:focus{outline:2px solid #9cc4d6;border-color:var(--pri)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-size:14px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.item{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:var(--r);padding:10px 12px;margin-bottom:8px}
+.item.s-need{border-left-color:var(--bad)} .item.s-low{border-left-color:var(--warn)} .item.s-ok{border-left-color:var(--ok)} .item.s-off{opacity:.55} .item.s-new{border-left-color:#9fb6c4}
+.item .nm{font-weight:600;font-size:15px;word-break:break-word}
+.item .sub{font-size:12.5px;color:var(--muted)}
+.item .qbox{text-align:right;min-width:62px}
+.item .q{font-size:20px;font-weight:700;line-height:1.1}
+.item .u{font-size:12px;color:var(--muted)}
+.item input.cnt{width:84px;text-align:right;font-size:18px;font-weight:600}
+.diff{font-size:12.5px;font-weight:600}
+.diff.up{color:var(--ok)} .diff.dn{color:var(--bad)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;font-weight:600}
+.tag.need{background:var(--bad-l);color:var(--bad)} .tag.low{background:var(--warn-l);color:var(--warn)} .tag.ok{background:var(--ok-l);color:var(--ok)} .tag.off{background:#eceff1;color:var(--muted)} .tag.new{background:var(--pri-l);color:var(--pri-d)}
+.bar{height:6px;border-radius:99px;background:#e8eef2;margin:5px 0 3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)} .bar.new i{background:#9fb6c4} .bar.low i{background:var(--warn)} .bar.need i{background:var(--bad)}
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:25;background:#fff;border-top:1px solid var(--line);padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center}
+.foot>*{max-width:340px}
+.empty{text-align:center;color:var(--muted);padding:34px 10px}
+.lg{display:flex;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line);font-size:14px}
+.lg .ty{flex:none;width:92px;font-weight:600;color:var(--pri-d)}
+.lg .d{flex:1;min-width:0} .lg .t{font-size:12px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:3px}
+.stepper{display:flex;align-items:center;gap:8px;justify-content:center;margin:10px 0}
+.stepper button{width:48px;height:48px;font-size:24px;border-radius:10px;border:1px solid #c9d5dc;background:#fff;cursor:pointer}
+.stepper input{width:100px;text-align:center;font-size:26px;font-weight:700;padding:6px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:60;background:#22313d;color:#fff;border-radius:8px;padding:10px 16px;font-size:15px;max-width:90vw;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.toast.err{background:var(--bad)} .toast.ok{background:var(--ok)}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(20,35,46,.5);display:flex;align-items:flex-end;justify-content:center}
+.modal .sheet{background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:14px 14px 0 0;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+@media(min-width:600px){.modal{align-items:center}.modal .sheet{border-radius:14px}}
+.scanner{position:fixed;inset:0;z-index:70;background:#0e1a22;display:flex;flex-direction:column}
+.scanner video{flex:1;min-height:0;width:100%;object-fit:cover;background:#000}
+.scanner .frame{position:absolute;left:50%;top:38%;width:min(64vw,260px);height:min(64vw,260px);transform:translate(-50%,-50%);border:3px solid rgba(255,255,255,.85);border-radius:14px;pointer-events:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+.scanner .bottom{background:#0e1a22;color:#fff;padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.scanner .bottom .row{margin-top:8px}
+.scanner .msg{text-align:center;font-size:14px;opacity:.9}
+.hint{background:var(--pri-l);border-radius:8px;padding:8px 10px;font-size:13.5px;color:var(--pri-d);margin-bottom:10px}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.summary div{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:8px;text-align:center}
+.summary b{display:block;font-size:22px} .summary span{font-size:12.5px;color:var(--muted)}
+.rq-line{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.rq-line input[type=checkbox]{width:22px;height:22px;flex:none}
+.rq-line input.q{width:78px;text-align:right}
+#print{display:none}
+@media print{
+  body.printing>*:not(#print){display:none!important}
+  body.printing #print{display:block!important}
+  body{background:#fff}
+  @page{size:A4;margin:12mm}
+}
+.pdoc{font-size:13px;color:#000}
+.pdoc h2{margin:0;font-size:18px} .pdoc table{width:100%;border-collapse:collapse;margin-top:8px}
+.pdoc th,.pdoc td{border:1px solid #444;padding:4px 6px;text-align:left} .pdoc td.r,.pdoc th.r{text-align:right}
+.pdoc .sig{display:flex;justify-content:space-between;margin-top:36px}
+.labels{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.lbl{border:1px dashed #999;height:34.5mm;padding:2mm;display:flex;align-items:center;gap:2.5mm;overflow:hidden;page-break-inside:avoid}
+.lbl .qr{width:26mm;height:26mm;flex:none} .lbl .qr svg,.lbl .qr img{width:100%;height:100%}
+.lbl .tx{font-size:9.5pt;line-height:1.2;min-width:0} .lbl .tx b{display:block;font-size:10pt;overflow:hidden;max-height:3.7em} .lbl .tx span{font-size:8pt;color:#333}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="print"></div>
+<div id="overlay"></div>
+<div id="toast"></div>
+
+<script>
+/* ============ ตั้งค่า: วาง URL ของ Web app (ลงท้าย /exec) ที่นี่ครั้งเดียว ============ */
+var API_URL = 'https://script.google.com/macros/s/AKfycbzHclpC37tnrVlRr681JnPbGuMlt4vK7MxfePwE9GTqfYFNlLtic-hceMquUeCECicqGw/exec';
+/* ===================================================================================== */
+
+var S = {
+  screen: 'home', data: null, map: {}, bc: {}, user: '', loading: true, err: '',
+  q: '', group: '', status: '', editing: false,
+  draft: {}, reqSel: {}, reqTab: 'new', reqs: null, log: null, logType: '',
+  pin: '', mm: {}, lastActive: Date.now(), pickCtx: null
+};
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var app = $('#app');
+
+/* ---------- ตัวช่วย ---------- */
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function fmt(n) { n = Number(n); return isFinite(n) ? n.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '-'; }
+function shortTime(iso) {
+  if (!iso) return '-';
+  var d = new Date(String(iso).length <= 19 ? iso + '+07:00' : iso);
+  if (isNaN(d)) return String(iso);
+  return d.toLocaleString('th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+}
+function toast(msg, kind) {
+  var t = $('#toast'); t.innerHTML = '<div class="toast ' + (kind || '') + '">' + esc(msg) + '</div>';
+  clearTimeout(toast.h); toast.h = setTimeout(function () { t.innerHTML = ''; }, kind === 'err' ? 5000 : 2500);
+}
+function api(fn, args) {
+  if (!API_URL || API_URL.indexOf('PASTE_') === 0) return Promise.reject(new Error('ยังไม่ได้ตั้งค่า API_URL ในไฟล์ index.html'));
+  return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args || [] }) })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { if (!j.ok) throw new Error(j.error || 'เกิดข้อผิดพลาด'); return j.data; });
+}
+function errMsg(e) { return (e && e.message) ? e.message : String(e); }
+
+function statusOf(it) {
+  if (!it.active) return 'off';
+  if (!it.lastCount && it.onHand === 0) return 'new';
+  if (it.min > 0 ? it.onHand <= it.min : it.onHand <= 0) return 'need';
+  if (it.min > 0 && it.onHand <= it.min * 1.5) return 'low';
+  return 'ok';
+}
+var STATUS_TH = { need: 'ถึงจุดเบิก', low: 'ใกล้ถึง Min', ok: 'ปกติ', new: 'ยังไม่นับ', off: 'ปิดใช้งาน' };
+function pendingOf(code) { return (S.data && S.data.pending[code]) || 0; }
+function suggest(it) { return Math.max(0, Math.ceil(it.max - it.onHand - pendingOf(it.code))); }
+function active() { return S.data.items.filter(function (i) { return i.active; }); }
+function groups() { var g = {}; S.data.items.forEach(function (i) { if (i.group) g[i.group] = 1; }); return Object.keys(g); }
+function shortGroup(g) { return String(g).replace(/^วัสดุ/, ''); }
+
+/* ---------- โหลด/ซิงก์ข้อมูล ---------- */
+function applyData(d) {
+  S.data = d; S.map = {}; S.bc = {};
+  d.items.forEach(function (i) { S.map[i.code] = i; });
+  d.barcodes.forEach(function (b) { S.bc[b[0]] = b[1]; });
+}
+function load(first) {
+  return api('sync', [first || !S.data ? 0 : S.data.version]).then(function (d) {
+    if (d.changed) { applyData(d); S.err = ''; S.loading = false; if (!S.editing) render(); else refreshStatusOnly(); }
+    else { S.loading = false; }
+  }).catch(function (e) {
+    S.loading = false;
+    if (!S.data) { S.err = errMsg(e); render(); } else if (first) toast(errMsg(e), 'err');
+  });
+}
+function refreshStatusOnly() { /* หน้าที่กำลังแก้ไข: ไม่วาดใหม่เพื่อไม่ให้ข้อมูลที่พิมพ์หาย */ }
+setInterval(function () {
+  if (document.hidden || !S.data) return;
+  if (Date.now() - S.lastActive > 10 * 60 * 1000) return;
+  load(false);
+}, 20000);
+['click', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, function () { S.lastActive = Date.now(); }, { passive: true }); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden && S.data) load(false); });
+
+/* ---------- ผู้ใช้งาน ---------- */
+function loadUser() { try { S.user = localStorage.getItem('er_user') || ''; } catch (e) { S.user = ''; } }
+function saveUser(n) { S.user = n; try { localStorage.setItem('er_user', n); } catch (e) { } }
+function needUser(cb) {
+  if (S.user) return cb();
+  askName(cb);
+}
+function askName(cb) {
+  var staff = (S.data && S.data.staff) || [];
+  var h = '<div class="modal"><div class="sheet"><h3 style="margin-top:0">ลงชื่อผู้ใช้งาน</h3>' +
+    '<div class="small muted" style="margin-bottom:8px">ชื่อนี้จะถูกบันทึกในประวัติทุกรายการ</div>' +
+    (staff.length ? '<div class="field"><label>เลือกจากรายชื่อ</label><select id="nmSel"><option value="">— เลือก —</option>' + staff.map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('') + '</select></div><div class="small muted" style="margin:8px 0 4px">หรือพิมพ์ชื่อ</div>' : '') +
+    '<input id="nmTxt" placeholder="ชื่อ-สกุล หรือชื่อเล่น" autocomplete="off">' +
+    '<div class="row" style="margin-top:12px"><button class="btn grow" data-act="closeModal">ยกเลิก</button><button class="btn primary grow" id="nmOk">ตกลง</button></div></div></div>';
+  $('#overlay').innerHTML = h;
+  $('#nmOk').onclick = function () {
+    var n = ($('#nmTxt').value || ($('#nmSel') ? $('#nmSel').value : '')).trim();
+    if (!n) return toast('กรุณาระบุชื่อ', 'err');
+    saveUser(n); closeModal(); render(); if (cb) cb();
+  };
+}
+function closeModal() { $('#overlay').innerHTML = ''; }
+
+/* ---------- โครงหน้า ---------- */
+function topbar(title, back) {
+  return '<div class="hdr">' + (back ? '<button class="back" data-act="home" aria-label="กลับ">‹</button>' : '') +
+    '<div class="t"><b>' + esc(title) + '</b><small>' + esc(S.data ? S.data.unitName : '') + '</small></div>' +
+    '<button data-act="refresh" aria-label="รีเฟรช">↻</button></div>';
+}
+function whoBar() {
+  return '<div class="who"><span>ผู้ใช้งาน:</span><b>' + (S.user ? esc(S.user) : '<span class="muted">ยังไม่ได้ลงชื่อ</span>') + '</b><button data-act="changeUser">' + (S.user ? 'เปลี่ยน' : 'ลงชื่อ') + '</button></div>';
+}
+function footer(inner) { return '<div class="foot">' + inner + '</div>'; }
+function filterBar(opt) {
+  var gs = groups();
+  var h = '<input class="search" id="q" placeholder="ค้นหาชื่อหรือรหัสวัสดุ" value="' + esc(S.q) + '" autocomplete="off"><div style="height:8px"></div>';
+  h += '<div class="chips"><button class="chip' + (!S.group ? ' on' : '') + '" data-act="grp" data-v="">ทุกหมวด</button>' +
+    gs.map(function (g) { return '<button class="chip' + (S.group === g ? ' on' : '') + '" data-act="grp" data-v="' + esc(g) + '">' + esc(shortGroup(g)) + '</button>'; }).join('') + '</div>';
+  if (opt && opt.status) {
+    h += '<div class="chips">' + [['', 'ทั้งหมด'], ['need', 'ถึงจุดเบิก'], ['low', 'ใกล้ Min'], ['ok', 'ปกติ'], ['new', 'ยังไม่นับ'], ['off', 'ปิดใช้งาน']].map(function (s) {
+      return '<button class="chip' + (S.status === s[0] ? ' on' : '') + '" data-act="stt" data-v="' + s[0] + '">' + s[1] + '</button>';
+    }).join('') + '</div>';
+  }
+  return h;
+}
+function filtered(opt) {
+  var q = S.q.trim().toLowerCase();
+  return S.data.items.filter(function (i) {
+    if (!(opt && opt.inactive) && !i.active && S.status !== 'off') return false;
+    if (S.group && i.group !== S.group) return false;
+    if (S.status && statusOf(i) !== S.status) return false;
+    if (q && (i.name + ' ' + i.code).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+}
+
+function render() {
+  if (S.loading && !S.data) { app.innerHTML = '<div class="empty" style="padding-top:30vh">กำลังโหลดข้อมูล…</div>'; return; }
+  if (!S.data) {
+    app.innerHTML = '<div class="wrap" style="padding-top:20vh"><div class="card"><h3>เชื่อมต่อระบบไม่ได้</h3><div class="muted" style="margin-bottom:12px">' + esc(S.err) + '</div><button class="btn primary block" data-act="retry">ลองใหม่</button></div></div>';
+    return;
+  }
+  var v = { home: viewHome, count: viewCount, pick: viewPick, receive: viewReceive, req: viewReq, stock: viewStock, history: viewHistory, settings: viewSettings, labels: viewLabels }[S.screen] || viewHome;
+  S.editing = (S.screen === 'count' || S.screen === 'settings' || S.screen === 'req');
+  app.innerHTML = v();
+  var q = $('#q');
+  if (q) q.oninput = function () { S.q = q.value; refreshList(); };
+  if (S.screen === 'count') bindCount();
+  if (S.screen === 'settings') bindSettings();
+  if (S.screen === 'req') bindReq();
+}
+function refreshList() {
+  var el = $('#list'); if (!el) return;
+  var fn = { count: countList, stock: stockList, settings: mmList, labels: labelsList }[S.screen];
+  if (fn) { el.innerHTML = fn(); if (S.screen === 'count') bindCount(); if (S.screen === 'settings') bindSettings(); }
+}
+function go(screen) {
+  S.screen = screen; S.q = ''; S.group = ''; S.status = '';
+  if (screen === 'history') { S.log = null; loadLog(); }
+  if (screen === 'req') { S.reqTab = 'new'; S.reqSel = null; S.reqs = null; loadReqs(); }
+  if (screen === 'count') S.draft = {};
+  window.scrollTo(0, 0); render();
+}
+
+/* ---------- หน้าหลัก ---------- */
+function viewHome() {
+  var act = active(), need = act.filter(function (i) { return statusOf(i) === 'need'; });
+  var low = act.filter(function (i) { return statusOf(i) === 'low'; });
+  var h = topbar(S.data.unitName, false).replace('<small>' + esc(S.data.unitName) + '</small>', '<small>' + esc(S.data.hospital || '') + ' · ระบบเช็คสต็อกวัสดุ</small>') + '<div class="wrap">' + whoBar();
+  var fresh = act.filter(function (i) { return statusOf(i) === 'new'; });
+  h += '<div class="summary"><div><b>' + act.length + '</b><span>รายการที่ใช้งาน</span></div><div><b style="color:var(--bad)">' + need.length + '</b><span>ถึงจุดเบิก</span></div><div><b style="color:var(--warn)">' + low.length + '</b><span>ใกล้ถึง Min</span></div></div>';
+  if (fresh.length) h += '<div class="hint">ยังไม่เคยนับ ' + fresh.length + ' รายการ (ยังไม่ถูกนับว่าถึงจุดเบิก) เริ่มจากเมนู “นับสต็อก” เพื่อใส่ยอดตั้งต้นของ ER</div>';
+  var nPend = Object.keys(S.data.pending).filter(function (k) { return S.data.pending[k] > 0; }).length;
+  h += '<div class="menu">' +
+    '<button data-act="go" data-v="count"><b>นับสต็อก</b><small>นับยอดคงเหลือจริง</small></button>' +
+    '<button data-act="go" data-v="pick"><b>หยิบใช้</b><small>สแกนบาร์โค้ด/QR ตัดยอด</small></button>' +
+    '<button data-act="go" data-v="receive">' + (nPend ? '<span class="pill" style="background:var(--pri)">' + nPend + '</span>' : '') + '<b>รับของเข้า</b><small>สแกนรับตามใบเบิก/อื่นๆ</small></button>' +
+    '<button data-act="go" data-v="req">' + (need.length ? '<span class="pill">' + need.length + '</span>' : '') + '<b>ใบเบิก</b><small>รายการที่ถึงจุดเบิก</small></button>' +
+    '<button data-act="go" data-v="stock"><b>สต็อกทั้งหมด</b><small>สถานะ · Min · Max</small></button>' +
+    '<button data-act="go" data-v="history"><b>ประวัติ</b><small>ใครทำอะไร เมื่อไร</small></button>' +
+    '<button class="wide" data-act="go" data-v="settings"><b>ตั้งค่า</b><small>Min/Max · ป้าย QR · เพิ่มรายการ (ใช้ PIN)</small></button></div>';
+  if (need.length) {
+    h += '<div class="card"><h3>ถึงจุดเบิกแล้ว (' + need.length + ')</h3>' + need.slice(0, 8).map(function (it) {
+      return '<div class="rq-line"><div class="grow"><b>' + esc(it.name) + '</b><div class="small muted">Min ' + fmt(it.min) + ' · Max ' + fmt(it.max) + (pendingOf(it.code) ? ' · เบิกค้าง ' + fmt(pendingOf(it.code)) : '') + '</div></div><div><b>' + fmt(it.onHand) + '</b> <span class="small muted">' + esc(it.unit) + '</span></div></div>';
+    }).join('') + (need.length > 8 ? '<div class="small muted" style="padding-top:6px">และอีก ' + (need.length - 8) + ' รายการ</div>' : '') +
+      '<button class="btn primary block" style="margin-top:10px" data-act="go" data-v="req">ไปที่ใบเบิก</button></div>';
+  }
+  return h + '</div>';
+}
+
+/* ---------- นับสต็อก ---------- */
+function countList() {
+  var list = filtered(), shown = list.slice(0, S.showAll ? 2000 : 60);
+  var h = '<div class="small muted" style="margin:0 2px 8px">แสดง ' + shown.length + ' จาก ' + list.length + ' รายการ</div>';
+  h += shown.map(function (it) {
+    var v = S.draft[it.code], has = v !== undefined && v !== '';
+    var d = has ? Number(v) - it.onHand : 0;
+    return '<div class="item s-' + statusOf(it) + '"><div class="grow"><div class="nm">' + esc(it.name) + '</div><div class="sub">' + esc(it.code) + ' · ระบบ ' + fmt(it.onHand) + ' ' + esc(it.unit) + (it.lastCount ? ' · นับล่าสุด ' + shortTime(it.lastCount) : '') + '</div></div>' +
+      '<div class="qbox"><input class="cnt" type="number" inputmode="decimal" min="0" data-code="' + esc(it.code) + '" placeholder="นับได้" value="' + (has ? esc(v) : '') + '"><div class="diff ' + (d > 0 ? 'up' : 'dn') + '" id="df-' + esc(it.code) + '">' + (has && d !== 0 ? (d > 0 ? '+' : '−') + fmt(Math.abs(d)) : '') + '</div></div></div>';
+  }).join('') || '<div class="empty">ไม่พบรายการ</div>';
+  if (list.length > shown.length) h += '<button class="btn block" data-act="showAll">แสดงทั้งหมด (' + list.length + ')</button>';
+  return h;
+}
+function viewCount() {
+  var n = draftCount();
+  return topbar('นับสต็อก', true) + '<div class="wrap">' + whoBar() + '<div class="hint">กรอกเฉพาะรายการที่นับแล้ว รายการที่เว้นว่างจะไม่ถูกเปลี่ยนแปลง</div>' + filterBar() + '<div id="list">' + countList() + '</div></div>' +
+    footer('<button class="btn primary block" id="cntSave" data-act="saveCount"' + (n ? '' : ' disabled') + '>บันทึกการนับ' + (n ? ' (' + n + ' รายการ)' : '') + '</button>');
+}
+function draftCount() { return Object.keys(S.draft).filter(function (k) { return S.draft[k] !== '' && S.draft[k] !== undefined; }).length; }
+function bindCount() {
+  document.querySelectorAll('input.cnt').forEach(function (inp) {
+    inp.oninput = function () {
+      var c = inp.getAttribute('data-code'), it = S.map[c];
+      S.draft[c] = inp.value;
+      var d = inp.value === '' ? 0 : Number(inp.value) - it.onHand, el = document.getElementById('df-' + c);
+      if (el) { el.className = 'diff ' + (d > 0 ? 'up' : 'dn'); el.textContent = inp.value !== '' && d !== 0 ? (d > 0 ? '+' : '−') + fmt(Math.abs(d)) : ''; }
+      var n = draftCount(), b = $('#cntSave'); b.disabled = !n; b.textContent = 'บันทึกการนับ' + (n ? ' (' + n + ' รายการ)' : '');
+    };
+  });
+}
+function saveCount() {
+  needUser(function () {
+    var lines = Object.keys(S.draft).filter(function (k) { return S.draft[k] !== ''; }).map(function (k) { return { code: k, qty: Number(S.draft[k]) }; });
+    if (!lines.length) return;
+    var changed = lines.filter(function (l) { return S.map[l.code].onHand !== l.qty; }).length;
+    if (!confirm('บันทึกการนับ ' + lines.length + ' รายการ' + (changed ? ' (ยอดต่างจากระบบ ' + changed + ' รายการ)' : '') + ' โดย ' + S.user + ' ?')) return;
+    var b = $('#cntSave'); b.disabled = true; b.textContent = 'กำลังบันทึก…';
+    api('countItems', [S.user, lines]).then(function (r) {
+      toast('บันทึกแล้ว ' + r.saved + ' รายการ', 'ok'); S.draft = {}; return load(true).then(function () { go('home'); });
+    }).catch(function (e) { toast(errMsg(e), 'err'); b.disabled = false; b.textContent = 'บันทึกการนับ'; });
+  });
+}
+
+/* ---------- สแกน ---------- */
+var Scan = { stream: null, reader: null, timer: 0, on: false, done: null };
+function loadScript(src) {
+  return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = function () { rej(new Error('โหลดตัวอ่านบาร์โค้ดไม่ได้')); }; document.head.appendChild(s); });
+}
+function openScanner(title, onResult) {
+  Scan.done = onResult; Scan.on = true;
+  $('#overlay').innerHTML = '<div class="scanner"><video id="scVideo" playsinline muted></video><div class="frame"></div>' +
+    '<div class="bottom"><div class="msg" id="scMsg">' + esc(title || 'ส่องบาร์โค้ด/QR ให้อยู่ในกรอบ') + '</div>' +
+    '<div class="row"><input id="scManual" placeholder="พิมพ์หรือยิงบาร์โค้ด" style="background:#fff" autocomplete="off"><button class="btn primary" id="scGo">ตกลง</button></div>' +
+    '<div class="row"><label class="btn grow" style="text-align:center;cursor:pointer">ถ่ายรูปบาร์โค้ด<input type="file" accept="image/*" capture="environment" id="scFile" style="display:none"></label><button class="btn grow" id="scClose">ปิด</button></div></div></div>';
+  $('#scClose').onclick = function () { stopScanner(); closeModal(); };
+  $('#scGo').onclick = function () { var v = $('#scManual').value.trim(); if (v) finishScan(v); };
+  $('#scManual').onkeydown = function (e) { if (e.key === 'Enter') { var v = this.value.trim(); if (v) finishScan(v); } };
+  $('#scFile').onchange = function () { if (this.files[0]) decodeFile(this.files[0]); };
+  startCamera();
+}
+function finishScan(text) {
+  if (!Scan.on) return;
+  stopScanner(); closeModal(); if (navigator.vibrate) navigator.vibrate(60);
+  var cb = Scan.done; Scan.done = null; if (cb) cb(String(text).trim());
+}
+function stopScanner() {
+  Scan.on = false; clearInterval(Scan.timer);
+  try { if (Scan.reader && Scan.reader.reset) Scan.reader.reset(); } catch (e) { }
+  if (Scan.stream) { Scan.stream.getTracks().forEach(function (t) { t.stop(); }); Scan.stream = null; }
+  Scan.reader = null;
+}
+function setScMsg(t) { var m = $('#scMsg'); if (m) m.textContent = t; }
+function startCamera() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { setScMsg('เครื่องนี้เปิดกล้องในหน้าเว็บไม่ได้ ใช้ปุ่มถ่ายรูปหรือพิมพ์รหัสแทน'); return; }
+  var constraints = { video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false };
+  if ('BarcodeDetector' in window) {
+    navigator.mediaDevices.getUserMedia(constraints).then(function (stream) {
+      if (!Scan.on) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+      Scan.stream = stream; var v = $('#scVideo'); v.srcObject = stream; v.play();
+      var det = new BarcodeDetector();
+      Scan.timer = setInterval(function () {
+        if (!Scan.on || v.readyState < 2) return;
+        det.detect(v).then(function (r) { if (r && r.length && r[0].rawValue) finishScan(r[0].rawValue); }).catch(function () { });
+      }, 180);
+    }).catch(camErr);
+  } else {
+    loadScript('https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js').then(function () {
+      if (!Scan.on) return;
+      var reader = new ZXing.BrowserMultiFormatReader(); Scan.reader = reader;
+      reader.decodeFromConstraints(constraints, $('#scVideo'), function (result) { if (result) finishScan(result.getText()); }).catch(camErr);
+    }).catch(function () { setScMsg('โหลดตัวอ่านไม่ได้ ใช้ปุ่มถ่ายรูปหรือพิมพ์รหัสแทน'); });
+  }
+}
+function camErr(e) { setScMsg('เปิดกล้องไม่ได้ (' + (e && e.name ? e.name : 'error') + ') — ใช้ปุ่มถ่ายรูปหรือพิมพ์รหัสแทน'); }
+function decodeFile(file) {
+  setScMsg('กำลังอ่านรูป…');
+  var url = URL.createObjectURL(file);
+  var ok = function (t) { URL.revokeObjectURL(url); finishScan(t); };
+  var fail = function () { URL.revokeObjectURL(url); setScMsg('อ่านบาร์โค้ดจากรูปไม่ได้ ลองถ่ายใหม่ให้ใกล้และชัดขึ้น หรือพิมพ์รหัสแทน'); };
+  if ('BarcodeDetector' in window) {
+    var img = new Image(); img.onload = function () {
+      new BarcodeDetector().detect(img).then(function (r) { r && r.length ? ok(r[0].rawValue) : fail(); }).catch(fail);
+    }; img.onerror = fail; img.src = url;
+  } else {
+    loadScript('https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js').then(function () {
+      new ZXing.BrowserMultiFormatReader().decodeFromImageUrl(url).then(function (r) { ok(r.getText()); }).catch(fail);
+    }).catch(fail);
+  }
+}
+function resolveScan(text) {
+  var c = S.bc[text]; if (c && S.map[c]) return S.map[c];
+  if (S.map[text]) return S.map[text];
+  return null;
+}
+
+/* เลือกวัสดุจากรายการ (ใช้เมื่อสแกนไม่เจอ หรือหยิบ/รับแบบไม่สแกน) */
+function itemPicker(title, cb, opt) {
+  var h = '<div class="modal"><div class="sheet"><h3 style="margin-top:0">' + esc(title) + '</h3>' + (opt && opt.hint ? '<div class="hint">' + esc(opt.hint) + '</div>' : '') +
+    '<input class="search" id="ipQ" placeholder="ค้นหาชื่อหรือรหัสวัสดุ" autocomplete="off"><div id="ipList" style="margin-top:8px"></div><button class="btn block" style="margin-top:8px" data-act="closeModal">ปิด</button></div></div>';
+  $('#overlay').innerHTML = h;
+  function fill() {
+    var q = $('#ipQ').value.trim().toLowerCase(), list = active().filter(function (i) { return !q || (i.name + ' ' + i.code).toLowerCase().indexOf(q) >= 0; }).slice(0, 40);
+    $('#ipList').innerHTML = list.map(function (i) { return '<div class="item s-' + statusOf(i) + '" data-ip="' + esc(i.code) + '" style="cursor:pointer"><div class="grow"><div class="nm">' + esc(i.name) + '</div><div class="sub">' + esc(i.code) + '</div></div><div class="qbox"><div class="q">' + fmt(i.onHand) + '</div><div class="u">' + esc(i.unit) + '</div></div></div>'; }).join('') || '<div class="empty">ไม่พบรายการ</div>';
+    document.querySelectorAll('[data-ip]').forEach(function (el) { el.onclick = function () { closeModal(); cb(S.map[el.getAttribute('data-ip')]); }; });
+  }
+  $('#ipQ').oninput = fill; fill();
+}
+function afterScan(text, next) {
+  var it = resolveScan(text);
+  if (it) return next(it);
+  itemPicker('ไม่พบบาร์โค้ด "' + text + '"', function (chosen) {
+    needUser(function () {
+      api('bindBarcode', [S.user, text, chosen.code]).then(function () { S.bc[text] = chosen.code; toast('ผูกบาร์โค้ดกับ "' + chosen.name + '" แล้ว', 'ok'); next(chosen); })
+        .catch(function (e) { toast(errMsg(e), 'err'); });
+    });
+  }, { hint: 'บาร์โค้ดนี้ยังไม่เคยใช้ เลือกวัสดุที่ตรงกัน ระบบจะจำไว้ครั้งต่อไปสแกนได้เลย' });
+}
+
+/* ---------- หยิบใช้ ---------- */
+function viewPick() {
+  var h = topbar('หยิบใช้', true) + '<div class="wrap">' + whoBar() +
+    '<div class="card"><h3>หยิบวัสดุไปใช้</h3><div class="muted small" style="margin-bottom:10px">สแกนบาร์โค้ดหรือ QR บนวัสดุ แล้วระบุจำนวนที่หยิบ ระบบจะตัดยอดทันที</div>' +
+    '<button class="btn primary block" style="padding:16px;font-size:18px" data-act="scanPick">สแกนเพื่อหยิบ</button>' +
+    '<button class="btn block" style="margin-top:8px" data-act="manualPick">เลือกจากรายการ (ไม่สแกน)</button></div>';
+  if (S.pickCtx) h += qtyCard(S.pickCtx);
+  return h + '</div>';
+}
+function qtyCard(ctx) {
+  var it = ctx.item;
+  return '<div class="card" style="border-color:var(--pri)"><div class="row"><div class="grow"><b style="font-size:17px">' + esc(it.name) + '</b><div class="small muted">' + esc(it.code) + ' · Min ' + fmt(it.min) + ' · Max ' + fmt(it.max) + '</div></div>' +
+    '<div style="text-align:right"><div class="q" style="font-size:24px;font-weight:700">' + fmt(it.onHand) + '</div><div class="small muted">' + esc(it.unit) + ' คงเหลือ</div></div></div>' +
+    (ctx.extra || '') +
+    '<div class="stepper"><button data-act="qty" data-v="-1">−</button><input id="qty" type="number" inputmode="decimal" min="0" value="' + esc(ctx.qty) + '"><button data-act="qty" data-v="1">+</button></div>' +
+    '<div class="field"><label>หมายเหตุ (ไม่บังคับ)</label><input id="qnote" placeholder="เช่น ใช้กับผู้ป่วยเตียง 3" autocomplete="off"></div>' +
+    '<div class="row" style="margin-top:12px"><button class="btn grow" data-act="cancelCtx">ยกเลิก</button><button class="btn primary grow" id="qtyOk" data-act="' + ctx.kind + 'Save">' + (ctx.kind === 'pick' ? 'บันทึกการหยิบ' : 'บันทึกการรับ') + '</button></div></div>';
+}
+function setCtx(kind, it) {
+  var extra = '';
+  if (kind === 'receive') {
+    var p = pendingOf(it.code);
+    if (p > 0) extra = '<div class="hint" style="margin-top:10px"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="useReq" checked style="width:20px;height:20px;flex:none">นับเป็นการรับตามใบเบิก (ค้างรับ ' + fmt(p) + ' ' + esc(it.unit) + ')</label></div>';
+  }
+  S.pickCtx = { kind: kind, item: it, qty: 1, extra: extra }; render();
+  var c = document.querySelector('.card[style*="--pri"]'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function currentQty() { var v = Number(($('#qty') || {}).value); return v; }
+function savePick() {
+  needUser(function () {
+    var ctx = S.pickCtx, q = currentQty();
+    if (!(q > 0)) return toast('ระบุจำนวนที่หยิบ', 'err');
+    var b = $('#qtyOk'); b.disabled = true;
+    api('pickItem', [S.user, ctx.item.code, q, ($('#qnote') || {}).value || '']).then(function (r) {
+      S.pickCtx = null;
+      toast('หยิบ ' + fmt(q) + ' ' + ctx.item.unit + ' แล้ว คงเหลือ ' + fmt(r.onHand) + (r.reachedMin ? ' · ถึงจุดเบิกแล้ว' : ''), r.reachedMin ? 'err' : 'ok');
+      return load(true).then(function () { render(); });
+    }).catch(function (e) { toast(errMsg(e), 'err'); b.disabled = false; });
+  });
+}
+
+/* ---------- รับของเข้า ---------- */
+function viewReceive() {
+  var pend = Object.keys(S.data.pending).filter(function (k) { return S.data.pending[k] > 0 && S.map[k]; });
+  var h = topbar('รับของเข้า', true) + '<div class="wrap">' + whoBar() +
+    '<div class="card"><h3>รับวัสดุเข้าคลัง</h3><div class="muted small" style="margin-bottom:10px">สแกนบาร์โค้ดหรือ QR ของวัสดุที่รับ แล้วระบุจำนวนที่ได้จริง</div>' +
+    '<button class="btn primary block" style="padding:16px;font-size:18px" data-act="scanRecv">สแกนเพื่อรับของ</button>' +
+    '<button class="btn block" style="margin-top:8px" data-act="manualRecv">เลือกจากรายการ (ไม่สแกน)</button></div>';
+  if (S.pickCtx) h += qtyCard(S.pickCtx);
+  if (pend.length) {
+    h += '<div class="card"><h3>ค้างรับตามใบเบิก (' + pend.length + ')</h3>' + pend.map(function (k) {
+      var it = S.map[k];
+      return '<div class="rq-line" data-act="recvItem" data-v="' + esc(k) + '" style="cursor:pointer"><div class="grow"><b>' + esc(it.name) + '</b><div class="small muted">คงเหลือ ' + fmt(it.onHand) + ' ' + esc(it.unit) + '</div></div><div><span class="tag low">ค้างรับ ' + fmt(S.data.pending[k]) + '</span></div></div>';
+    }).join('') + '<div class="small muted" style="padding-top:6px">แตะรายการเพื่อรับโดยไม่ต้องสแกน</div></div>';
+  }
+  return h + '</div>';
+}
+function saveReceive() {
+  needUser(function () {
+    var ctx = S.pickCtx, q = currentQty();
+    if (!(q > 0)) return toast('ระบุจำนวนที่รับ', 'err');
+    var useReq = $('#useReq') && $('#useReq').checked;
+    var b = $('#qtyOk'); b.disabled = true;
+    getPendingReqId(ctx.item.code, useReq).then(function (reqId) {
+      return api('receiveItem', [S.user, ctx.item.code, q, reqId, ($('#qnote') || {}).value || '']);
+    }).then(function (r) {
+      S.pickCtx = null; toast('รับ ' + fmt(q) + ' ' + ctx.item.unit + ' แล้ว คงเหลือ ' + fmt(r.onHand), 'ok');
+      return load(true).then(function () { render(); });
+    }).catch(function (e) { toast(errMsg(e), 'err'); b.disabled = false; });
+  });
+}
+function getPendingReqId(code, useReq) {
+  if (!useReq) return Promise.resolve('');
+  return api('getRequisitions', [300]).then(function (rows) {
+    var open = rows.filter(function (r) { return r.code === code && r.status === 'รอรับของ'; });
+    return open.length ? open[open.length - 1].reqId : '';
+  });
+}
+
+/* ---------- ใบเบิก ---------- */
+function loadReqs() { api('getRequisitions', [300]).then(function (r) { S.reqs = r; if (S.screen === 'req' && S.reqTab === 'done') render(); }).catch(function (e) { S.reqs = []; toast(errMsg(e), 'err'); }); }
+function needItems() { return active().filter(function (i) { return statusOf(i) === 'need'; }); }
+function initReqSel() {
+  S.reqSel = {};
+  needItems().forEach(function (it) { var s = suggest(it); S.reqSel[it.code] = { on: s > 0, qty: s }; });
+}
+function viewReq() {
+  if (!S.reqSel) initReqSel();
+  var h = topbar('ใบเบิก', true) + '<div class="wrap">' + whoBar() +
+    '<div class="chips"><button class="chip' + (S.reqTab === 'new' ? ' on' : '') + '" data-act="reqTab" data-v="new">รายการที่ต้องเบิก</button><button class="chip' + (S.reqTab === 'done' ? ' on' : '') + '" data-act="reqTab" data-v="done">ใบเบิกที่สร้างแล้ว</button></div>';
+  if (S.reqTab === 'new') {
+    var list = needItems();
+    if (!list.length) return h + '<div class="empty">ยังไม่มีรายการที่ถึงจุดเบิก</div></div>';
+    h += '<div class="hint">จำนวนแนะนำ = Max − คงเหลือ − จำนวนที่เบิกค้างอยู่ แก้ไขได้ และติ๊กออกเพื่อไม่เบิกรายการนั้น</div><div class="card" style="padding:4px 12px">' + list.map(function (it) {
+      var s = S.reqSel[it.code] || { on: false, qty: 0 }, p = pendingOf(it.code);
+      return '<div class="rq-line"><input type="checkbox" data-rqc="' + esc(it.code) + '"' + (s.on ? ' checked' : '') + '><div class="grow"><b>' + esc(it.name) + '</b><div class="small muted">คงเหลือ ' + fmt(it.onHand) + ' · Min ' + fmt(it.min) + ' · Max ' + fmt(it.max) + (p ? ' · เบิกค้าง ' + fmt(p) : '') + '</div></div>' +
+        '<div style="text-align:right"><input class="q" type="number" inputmode="decimal" min="0" data-rqq="' + esc(it.code) + '" value="' + esc(s.qty) + '"><div class="small muted">' + esc(it.unit) + '</div></div></div>';
+    }).join('') + '</div>';
+    var n = Object.keys(S.reqSel).filter(function (k) { return S.reqSel[k].on && Number(S.reqSel[k].qty) > 0; }).length;
+    return h + '</div>' + footer('<button class="btn block" id="rqPrev" data-act="reqPreview"' + (n ? '' : ' disabled') + '>พิมพ์ร่าง</button><button class="btn primary block" id="rqMake" data-act="reqCreate"' + (n ? '' : ' disabled') + '>สร้างใบเบิก' + (n ? ' (' + n + ')' : '') + '</button>');
+  }
+  if (S.reqs === null) return h + '<div class="empty">กำลังโหลด…</div></div>';
+  if (!S.reqs.length) return h + '<div class="empty">ยังไม่มีใบเบิก</div></div>';
+  var by = {}, order = [];
+  S.reqs.forEach(function (r) { if (!by[r.reqId]) { by[r.reqId] = []; order.push(r.reqId); } by[r.reqId].push(r); });
+  order.forEach(function (id) {
+    var rows = by[id], open = rows.some(function (r) { return r.status === 'รอรับของ'; });
+    h += '<div class="card"><div class="row"><div class="grow"><b>' + esc(id) + '</b><div class="small muted">' + shortTime(rows[0].created) + ' · ' + esc(rows[0].by) + ' · ' + rows.length + ' รายการ</div></div><span class="tag ' + (open ? 'low' : 'ok') + '">' + (open ? 'รอรับของ' : 'เสร็จสิ้น') + '</span></div>' +
+      rows.map(function (r) { return '<div class="rq-line"><div class="grow">' + esc(r.name) + '</div><div class="small">' + fmt(r.received) + '/' + fmt(r.qty) + ' ' + esc(r.unit) + '</div><span class="tag ' + (r.status === 'รอรับของ' ? 'low' : (r.status === 'รับครบ' ? 'ok' : 'off')) + '">' + esc(r.status) + '</span></div>'; }).join('') +
+      '<div class="row" style="margin-top:10px"><button class="btn grow" data-act="printReq" data-v="' + esc(id) + '">พิมพ์</button><button class="btn grow" data-act="copyReq" data-v="' + esc(id) + '">คัดลอกข้อความ</button>' + (open ? '<button class="btn danger" data-act="cancelReq" data-v="' + esc(id) + '">ยกเลิก</button>' : '') + '</div></div>';
+  });
+  return h + '</div>';
+}
+function bindReq() {
+  document.querySelectorAll('[data-rqc]').forEach(function (c) { c.onchange = function () { S.reqSel[c.getAttribute('data-rqc')].on = c.checked; updReqBtn(); }; });
+  document.querySelectorAll('[data-rqq]').forEach(function (c) { c.oninput = function () { S.reqSel[c.getAttribute('data-rqq')].qty = c.value; updReqBtn(); }; });
+}
+function selLines() {
+  return Object.keys(S.reqSel).filter(function (k) { return S.reqSel[k].on && Number(S.reqSel[k].qty) > 0; }).map(function (k) { return { code: k, qty: Number(S.reqSel[k].qty) }; });
+}
+function updReqBtn() {
+  var n = selLines().length, a = $('#rqMake'), b = $('#rqPrev');
+  if (a) { a.disabled = !n; a.textContent = 'สร้างใบเบิก' + (n ? ' (' + n + ')' : ''); } if (b) b.disabled = !n;
+}
+function reqDoc(id, rows, draft) {
+  var d = new Date().toLocaleDateString('th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'long', year: 'numeric' });
+  return '<div class="pdoc"><h2>ใบเบิกวัสดุ' + (draft ? ' (ร่าง)' : '') + '</h2><div>' + esc(S.data.hospital || '') + ' · ' + esc(S.data.unitName) + '</div><div>เลขที่: ' + esc(id || '-') + ' &nbsp; วันที่: ' + d + '</div>' +
+    '<table><thead><tr><th>#</th><th>รหัสวัสดุ</th><th>รายการ</th><th>หน่วย</th><th class="r">คงเหลือ</th><th class="r">Min</th><th class="r">Max</th><th class="r">จำนวนเบิก</th></tr></thead><tbody>' +
+    rows.map(function (r, i) { var it = S.map[r.code] || {}; return '<tr><td>' + (i + 1) + '</td><td>' + esc(r.code) + '</td><td>' + esc(it.name || r.name) + '</td><td>' + esc(it.unit || r.unit) + '</td><td class="r">' + fmt(it.onHand) + '</td><td class="r">' + fmt(it.min) + '</td><td class="r">' + fmt(it.max) + '</td><td class="r"><b>' + fmt(r.qty) + '</b></td></tr>'; }).join('') +
+    '</tbody></table><div class="sig"><div>ผู้เบิก ...................................</div><div>หัวหน้างาน ...................................</div><div>ผู้อนุมัติ ...................................</div></div></div>';
+}
+function doPrint(html) {
+  $('#print').innerHTML = html; document.body.classList.add('printing');
+  var done = function () { document.body.classList.remove('printing'); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done); setTimeout(function () { window.print(); }, 60);
+}
+function createReq() {
+  needUser(function () {
+    var lines = selLines(); if (!lines.length) return;
+    if (!confirm('สร้างใบเบิก ' + lines.length + ' รายการ ?')) return;
+    var b = $('#rqMake'); b.disabled = true;
+    api('createRequisition', [S.user, lines]).then(function (r) {
+      toast('สร้างใบเบิกแล้ว ' + r.reqId, 'ok');
+      var rows = lines.map(function (l) { return { code: l.code, qty: l.qty }; });
+      doPrint(reqDoc(r.reqId, rows, false));
+      S.reqSel = null; S.reqs = null; return load(true).then(function () { S.reqTab = 'done'; loadReqs(); render(); });
+    }).catch(function (e) { toast(errMsg(e), 'err'); b.disabled = false; });
+  });
+}
+function reqText(id) {
+  var rows = (S.reqs || []).filter(function (r) { return r.reqId === id; });
+  return 'ใบเบิกวัสดุ ' + S.data.unitName + '\nเลขที่ ' + id + '\n' + rows.map(function (r, i) { return (i + 1) + '. ' + r.name + ' ' + fmt(r.qty) + ' ' + r.unit; }).join('\n');
+}
+
+/* ---------- สต็อกทั้งหมด ---------- */
+function stockList() {
+  var list = filtered(), shown = list.slice(0, S.showAll ? 2000 : 80);
+  var h = '<div class="small muted" style="margin:0 2px 8px">แสดง ' + shown.length + ' จาก ' + list.length + ' รายการ</div>';
+  h += shown.map(function (it) {
+    var st = statusOf(it), p = pendingOf(it.code), pct = it.max > 0 ? Math.min(100, Math.round(it.onHand / it.max * 100)) : 0;
+    return '<div class="item s-' + st + '"><div class="grow"><div class="nm">' + esc(it.name) + '</div><div class="sub">' + esc(it.code) + ' · ' + esc(shortGroup(it.group)) + '</div><div class="bar ' + st + '"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="sub">Min <b>' + fmt(it.min) + '</b> · Max <b>' + fmt(it.max) + '</b>' + (p ? ' · เบิกค้าง <b>' + fmt(p) + '</b>' : '') + '</div></div>' +
+      '<div class="qbox"><div class="q">' + fmt(it.onHand) + '</div><div class="u">' + esc(it.unit) + '</div><span class="tag ' + st + '">' + STATUS_TH[st] + '</span></div></div>';
+  }).join('') || '<div class="empty">ไม่พบรายการ</div>';
+  if (list.length > shown.length) h += '<button class="btn block" data-act="showAll">แสดงทั้งหมด (' + list.length + ')</button>';
+  return h;
+}
+function viewStock() { return topbar('สต็อกทั้งหมด', true) + '<div class="wrap">' + filterBar({ status: true }) + '<div id="list">' + stockList() + '</div></div>'; }
+
+/* ---------- ประวัติ ---------- */
+function loadLog() { api('getLog', [250]).then(function (r) { S.log = r; if (S.screen === 'history') render(); }).catch(function (e) { S.log = []; toast(errMsg(e), 'err'); if (S.screen === 'history') render(); }); }
+function viewHistory() {
+  var types = [['', 'ทั้งหมด'], ['นับสต็อก', 'นับ'], ['หยิบใช้', 'หยิบใช้'], ['รับเข้า', 'รับเข้า'], ['สร้างใบเบิก', 'ใบเบิก'], ['ปรับ Min/Max', 'Min/Max']];
+  var h = topbar('ประวัติการทำรายการ', true) + '<div class="wrap"><div class="chips">' + types.map(function (t) { return '<button class="chip' + (S.logType === t[0] ? ' on' : '') + '" data-act="logType" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
+  if (S.log === null) return h + '<div class="empty">กำลังโหลด…</div></div>';
+  var rows = S.log.filter(function (l) { return !S.logType || l.type === S.logType; });
+  if (!rows.length) return h + '<div class="empty">ไม่มีรายการ</div></div>';
+  h += '<div class="card" style="padding:4px 12px">' + rows.map(function (l) {
+    var q = l.qty === null ? '' : (l.type === 'นับสต็อก' ? 'นับได้ ' + fmt(l.qty) : (l.type === 'หยิบใช้' ? '−' + fmt(Math.abs(l.qty)) : (l.type === 'รับเข้า' ? '+' + fmt(l.qty) : '')));
+    return '<div class="lg"><div class="ty">' + esc(l.type) + '</div><div class="d"><div>' + esc(l.name || l.note) + (q ? ' <b>' + q + '</b>' : '') + '</div><div class="t">' + shortTime(l.time) + ' · ' + esc(l.by) + (l.name && l.note ? ' · ' + esc(l.note) : '') + '</div></div></div>';
+  }).join('') + '</div>';
+  return h + '</div>';
+}
+
+/* ---------- ตั้งค่า (PIN) ---------- */
+function viewSettings() {
+  if (!S.pin) {
+    return topbar('ตั้งค่า', true) + '<div class="wrap"><div class="card"><h3>ใส่ PIN เพื่อเข้าตั้งค่า</h3><div class="muted small" style="margin-bottom:10px">สำหรับหัวหน้างานหรือผู้ที่ได้รับมอบหมาย (PIN เริ่มต้นคือ 1234 ควรเปลี่ยนหลังติดตั้ง)</div><input id="pinIn" type="password" inputmode="numeric" placeholder="PIN" autocomplete="off"><button class="btn primary block" style="margin-top:10px" data-act="pinOk">เข้าสู่การตั้งค่า</button></div></div>';
+  }
+  var n = mmDirty();
+  return topbar('ตั้งค่า', true) + '<div class="wrap">' + whoBar() +
+    '<div class="card"><h3>คำนวณ Min/Max จากแผนใช้ต่อปี</h3><div class="grid2"><div class="field"><label>Min = ใช้กี่วัน</label><input id="cMin" type="number" inputmode="numeric" value="' + esc(S.data.minDays) + '"></div><div class="field"><label>Max = ใช้กี่วัน</label><input id="cMax" type="number" inputmode="numeric" value="' + esc(S.data.maxDays) + '"></div></div>' +
+    '<div class="small muted" style="margin-top:6px">คำนวณทับ Min/Max ของทุกรายการที่ใช้งานและมีแผนใช้ต่อปี (วัสดุการแพทย์ Min อย่างน้อย 1) ควรปรับตามการใช้จริงของ ER ภายหลัง</div>' +
+    '<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn primary grow" data-act="calcAll">คำนวณให้ทุกรายการ</button><button class="btn grow" data-act="addItem">เพิ่มรายการ</button></div>' +
+    '<div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn grow" data-act="go" data-v="labels">พิมพ์ป้าย QR</button><button class="btn grow" data-act="addStaff">เพิ่มรายชื่อผู้ใช้</button><button class="btn grow" data-act="chPin">เปลี่ยน PIN</button></div></div>' +
+    filterBar({ status: false }) + '<div id="list">' + mmList() + '</div></div>' +
+    footer('<button class="btn" data-act="mmReset"' + (n ? '' : ' disabled') + '>ล้าง</button><button class="btn primary grow" id="mmSave" data-act="mmSave"' + (n ? '' : ' disabled') + '>บันทึกการเปลี่ยนแปลง' + (n ? ' (' + n + ')' : '') + '</button>');
+}
+function mmVal(it) { return S.mm[it.code] || { min: it.min, max: it.max, active: it.active }; }
+function mmDirty() { return Object.keys(S.mm).filter(function (k) { var it = S.map[k], v = S.mm[k]; return it && (Number(v.min) !== it.min || Number(v.max) !== it.max || v.active !== it.active); }).length; }
+function mmList() {
+  var list = filtered({ inactive: true }), shown = list.slice(0, S.showAll ? 2000 : 50);
+  return '<div class="small muted" style="margin:0 2px 8px">แสดง ' + shown.length + ' จาก ' + list.length + ' รายการ</div>' + shown.map(function (it) {
+    var v = mmVal(it);
+    return '<div class="item s-' + (v.active ? 'ok' : 'off') + '"><div class="grow"><div class="nm">' + esc(it.name) + '</div><div class="sub">' + esc(it.code) + ' · แผน/ปี ' + fmt(it.annual) + ' ' + esc(it.unit) + ' · คงเหลือ ' + fmt(it.onHand) + '</div>' +
+      '<label class="small" style="display:flex;gap:6px;align-items:center;margin-top:4px"><input type="checkbox" style="width:18px;height:18px" data-mma="' + esc(it.code) + '"' + (v.active ? ' checked' : '') + '>ใช้งาน</label></div>' +
+      '<div class="grid2" style="width:150px"><div class="field"><label>Min</label><input type="number" inputmode="decimal" min="0" data-mmn="' + esc(it.code) + '" value="' + esc(v.min) + '"></div><div class="field"><label>Max</label><input type="number" inputmode="decimal" min="0" data-mmx="' + esc(it.code) + '" value="' + esc(v.max) + '"></div></div></div>';
+  }).join('') + (list.length > shown.length ? '<button class="btn block" data-act="showAll">แสดงทั้งหมด (' + list.length + ')</button>' : '');
+}
+function bindSettings() {
+  function ensure(c) { var it = S.map[c]; if (!S.mm[c]) S.mm[c] = { min: it.min, max: it.max, active: it.active }; return S.mm[c]; }
+  function upd() { var n = mmDirty(), b = $('#mmSave'); if (b) { b.disabled = !n; b.textContent = 'บันทึกการเปลี่ยนแปลง' + (n ? ' (' + n + ')' : ''); } var r = document.querySelector('[data-act=mmReset]'); if (r) r.disabled = !n; }
+  document.querySelectorAll('[data-mmn]').forEach(function (e) { e.oninput = function () { ensure(e.getAttribute('data-mmn')).min = e.value; upd(); }; });
+  document.querySelectorAll('[data-mmx]').forEach(function (e) { e.oninput = function () { ensure(e.getAttribute('data-mmx')).max = e.value; upd(); }; });
+  document.querySelectorAll('[data-mma]').forEach(function (e) { e.onchange = function () { ensure(e.getAttribute('data-mma')).active = e.checked; upd(); }; });
+}
+function pinCall(fn, args) { return api(fn, [S.pin].concat(args)); }
+function onPinErr(e) { if (/PIN/.test(errMsg(e))) { S.pin = ''; render(); } toast(errMsg(e), 'err'); }
+
+/* ---------- ป้าย QR ---------- */
+function viewLabels() {
+  return topbar('พิมพ์ป้าย QR', true) + '<div class="wrap"><div class="hint">ป้ายแต่ละใบเป็น QR ของรหัสวัสดุ ติดที่ชั้นหรือกล่องวัสดุ สแกนแล้วระบบรู้จักทันที พิมพ์ A4 หน้าละ 24 ป้าย (กรองหมวดหรือค้นหาก่อนพิมพ์ได้)</div>' +
+    filterBar() + '<div id="list">' + labelsList() + '</div></div>' + footer('<button class="btn primary block" data-act="printLabels">พิมพ์ป้ายที่แสดงทั้งหมด</button>');
+}
+function labelsList() { var l = filtered(); return '<div class="card"><b>' + l.length + '</b> ป้ายจะถูกพิมพ์ (' + Math.ceil(l.length / 24) + ' หน้า)</div>'; }
+function printLabels() {
+  var list = filtered();
+  if (!list.length) return toast('ไม่มีรายการ', 'err');
+  var go = function () {
+    var h = '<div class="labels">' + list.map(function (it) {
+      var qr = qrcode(0, 'M'); qr.addData(it.code); qr.make();
+      return '<div class="lbl"><div class="qr">' + qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true }) + '</div><div class="tx"><b>' + esc(it.name) + '</b><span>' + esc(it.code) + '</span></div></div>';
+    }).join('') + '</div>';
+    doPrint(h);
+  };
+  if (typeof qrcode === 'function') go();
+  else loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js').then(go).catch(function (e) { toast(errMsg(e), 'err'); });
+}
+
+/* ---------- การกระทำ (event delegation) ---------- */
+document.addEventListener('click', function (e) {
+  var el = e.target.closest('[data-act]'); if (!el) return;
+  var act = el.getAttribute('data-act'), v = el.getAttribute('data-v');
+  switch (act) {
+    case 'home': S.pickCtx = null; go('home'); break;
+    case 'go': S.pickCtx = null; go(v); break;
+    case 'refresh': load(true).then(function () { toast('อัปเดตข้อมูลแล้ว', 'ok'); }); if (S.screen === 'history') loadLog(); if (S.screen === 'req') loadReqs(); break;
+    case 'retry': S.loading = true; render(); load(true); break;
+    case 'changeUser': askName(function () { }); break;
+    case 'closeModal': closeModal(); break;
+    case 'grp': S.group = v; render(); break;
+    case 'stt': S.status = v; render(); break;
+    case 'showAll': S.showAll = true; render(); break;
+    case 'saveCount': saveCount(); break;
+    case 'scanPick': needUser(function () { openScanner('สแกนวัสดุที่จะหยิบ', function (t) { afterScan(t, function (it) { setCtx('pick', it); }); }); }); break;
+    case 'scanRecv': needUser(function () { openScanner('สแกนวัสดุที่รับเข้า', function (t) { afterScan(t, function (it) { setCtx('receive', it); }); }); }); break;
+    case 'manualPick': itemPicker('เลือกวัสดุที่หยิบ', function (it) { setCtx('pick', it); }); break;
+    case 'manualRecv': itemPicker('เลือกวัสดุที่รับ', function (it) { setCtx('receive', it); }); break;
+    case 'recvItem': setCtx('receive', S.map[v]); break;
+    case 'qty': var q = $('#qty'), n = Number(q.value) || 0; q.value = Math.max(0, n + Number(v)); break;
+    case 'cancelCtx': S.pickCtx = null; render(); break;
+    case 'pickSave': savePick(); break;
+    case 'receiveSave': saveReceive(); break;
+    case 'reqTab': S.reqTab = v; if (v === 'done') loadReqs(); render(); break;
+    case 'reqCreate': createReq(); break;
+    case 'reqPreview': doPrint(reqDoc('(ร่าง)', selLines().map(function (l) { return { code: l.code, qty: l.qty }; }), true)); break;
+    case 'printReq': doPrint(reqDoc(v, (S.reqs || []).filter(function (r) { return r.reqId === v; }), false)); break;
+    case 'copyReq':
+      var txt = reqText(v);
+      (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { toast('คัดลอกแล้ว วางใน LINE ได้เลย', 'ok'); }).catch(function () { prompt('คัดลอกข้อความนี้', txt); });
+      break;
+    case 'cancelReq':
+      needUser(function () { if (confirm('ยกเลิกใบเบิก ' + v + ' ?')) api('cancelRequisition', [S.user, v]).then(function () { return load(true); }).then(function () { loadReqs(); toast('ยกเลิกแล้ว', 'ok'); }).catch(function (er) { toast(errMsg(er), 'err'); }); });
+      break;
+    case 'logType': S.logType = v; render(); break;
+    case 'pinOk':
+      var p = $('#pinIn').value.trim(); if (!p) return;
+      api('verifyPin', [p]).then(function () { S.pin = p; render(); }).catch(function (er) { toast(errMsg(er), 'err'); });
+      break;
+    case 'mmReset': S.mm = {}; render(); break;
+    case 'mmSave':
+      needUser(function () {
+        var ch = Object.keys(S.mm).filter(function (k) { var it = S.map[k], x = S.mm[k]; return it && (Number(x.min) !== it.min || Number(x.max) !== it.max || x.active !== it.active); })
+          .map(function (k) { return { code: k, min: Number(S.mm[k].min), max: Number(S.mm[k].max), active: S.mm[k].active }; });
+        if (!ch.length) return;
+        pinCall('saveMinMax', [S.user, ch]).then(function (r) { S.mm = {}; toast('บันทึกแล้ว ' + r.saved + ' รายการ', 'ok'); return load(true).then(function () { render(); }); }).catch(onPinErr);
+      });
+      break;
+    case 'calcAll':
+      needUser(function () {
+        var a = Number($('#cMin').value), b = Number($('#cMax').value);
+        if (!confirm('คำนวณ Min = ' + a + ' วัน, Max = ' + b + ' วัน ใหม่ทุกรายการ (ค่า Min/Max เดิมจะถูกแทนที่) ?')) return;
+        pinCall('calcAll', [S.user, a, b]).then(function (r) { S.mm = {}; toast('คำนวณแล้ว ' + r.updated + ' รายการ', 'ok'); return load(true).then(function () { render(); }); }).catch(onPinErr);
+      });
+      break;
+    case 'addItem': addItemDialog(); break;
+    case 'addStaff':
+      needUser(function () { var n = prompt('ชื่อผู้ใช้ที่จะเพิ่มในรายการ'); if (n) pinCall('addStaff', [n]).then(function () { return load(true); }).then(function () { toast('เพิ่มรายชื่อแล้ว', 'ok'); }).catch(onPinErr); });
+      break;
+    case 'chPin':
+      var np = prompt('PIN ใหม่ (ตัวเลข 4–8 หลัก)'); if (np) pinCall('changePin', [np]).then(function () { S.pin = np; toast('เปลี่ยน PIN แล้ว', 'ok'); }).catch(onPinErr);
+      break;
+    case 'printLabels': printLabels(); break;
+  }
+});
+function addItemDialog() {
+  var h = '<div class="modal"><div class="sheet"><h3 style="margin-top:0">เพิ่มรายการวัสดุ</h3>' +
+    '<div class="field"><label>รหัสวัสดุ</label><input id="aiCode" autocomplete="off"></div><div class="field" style="margin-top:8px"><label>ชื่อวัสดุ</label><input id="aiName" autocomplete="off"></div>' +
+    '<div class="grid2" style="margin-top:8px"><div class="field"><label>หน่วย</label><input id="aiUnit" value="ชิ้น"></div><div class="field"><label>คงเหลือตอนนี้</label><input id="aiOn" type="number" value="0"></div>' +
+    '<div class="field"><label>Min</label><input id="aiMin" type="number" value="0"></div><div class="field"><label>Max</label><input id="aiMax" type="number" value="0"></div></div>' +
+    '<div class="field" style="margin-top:8px"><label>หมวด</label><select id="aiGrp">' + groups().map(function (g) { return '<option>' + esc(g) + '</option>'; }).join('') + '</select></div>' +
+    '<div class="row" style="margin-top:12px"><button class="btn grow" data-act="closeModal">ยกเลิก</button><button class="btn primary grow" id="aiOk">เพิ่ม</button></div></div></div>';
+  $('#overlay').innerHTML = h;
+  $('#aiOk').onclick = function () {
+    needUser(function () {
+      pinCall('addItem', [S.user, { code: $('#aiCode').value, name: $('#aiName').value, unit: $('#aiUnit').value, onHand: $('#aiOn').value, min: $('#aiMin').value, max: $('#aiMax').value, group: $('#aiGrp').value }])
+        .then(function () { closeModal(); toast('เพิ่มรายการแล้ว', 'ok'); return load(true).then(function () { render(); }); }).catch(onPinErr);
+    });
+  };
+}
+
+/* ---------- เริ่มทำงาน ---------- */
+loadUser(); render(); load(true);
+</script>
+</body>
+</html>
